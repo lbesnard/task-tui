@@ -26,7 +26,8 @@ class FilterActionsMixin:
             return
         current = self.state.project_filter or all_projects
         selected = set(current)
-        if self.state.show_unassigned_tasks:
+        # With no filter every task is shown, including those without a project
+        if self.state.show_unassigned_tasks or not self.state.is_project_filter_active:
             selected.add("__unassigned__")
 
         def on_done(result: set[str] | None) -> None:
@@ -52,7 +53,7 @@ class FilterActionsMixin:
             return
         current = self.state.tag_filter or all_tags
         selected = set(current)
-        if self.state.show_untagged_tasks:
+        if self.state.show_untagged_tasks or not self.state.is_tag_filter_active:
             selected.add("__untagged__")
 
         def on_done(result: set[str] | None) -> None:
