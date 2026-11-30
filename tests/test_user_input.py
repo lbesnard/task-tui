@@ -330,6 +330,26 @@ class TestActionNewTask:
 
 @pytest.mark.unit
 class TestActionCancelEdit:
+    def test_dirty_edit_asks_before_discarding(self, app_with_widgets):
+        app_with_widgets.is_modifying = True
+        app_with_widgets.is_dirty = True
+        app_with_widgets.push_screen = Mock()
+        app_with_widgets.action_cancel_edit()
+        app_with_widgets.set_modify_mode.assert_not_called()
+        screen, callback = app_with_widgets.push_screen.call_args.args
+        callback(False)
+        app_with_widgets.set_modify_mode.assert_not_called()
+        callback(True)
+        app_with_widgets.set_modify_mode.assert_called_once_with(False)
+
+    def test_clean_edit_is_discarded_without_asking(self, app_with_widgets):
+        app_with_widgets.is_modifying = True
+        app_with_widgets.is_dirty = False
+        app_with_widgets.push_screen = Mock()
+        app_with_widgets.action_cancel_edit()
+        app_with_widgets.push_screen.assert_not_called()
+        app_with_widgets.set_modify_mode.assert_called_once_with(False)
+
     def test_cancel_exits_modify_mode(self, app_with_widgets):
         """Cancel edit calls set_modify_mode(False)."""
         app_with_widgets.action_cancel_edit()

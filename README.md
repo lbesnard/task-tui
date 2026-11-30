@@ -94,7 +94,7 @@ uv run task-tui
 | `/`       | Open Fuzzy Search              |
 | `r`       | Refresh task list              |
 | `R`       | Switch Taskwarrior report      |
-| `Ctrl+Z`  | **Back**: clear the project/tag filter, then leave the report for the start list (in Edit Mode: discard the edit) |
+| `Ctrl+Z`  | **Back**: clear the project/tag filter, then leave the report for the start list (in Edit Mode: discard the edit, after a confirmation if there are unsaved changes) |
 | `V`       | Overviews: stats, summary, calendar, burndown, history, projects, tags |
 | `Y`       | Sync now (`task sync`)         |
 | `u`       | Undo last Taskwarrior action   |

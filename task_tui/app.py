@@ -1030,11 +1030,27 @@ class TaskProApp(FilterActionsMixin, App):
 
     def action_cancel_edit(self) -> None:
         """Discard the edit; in the list, go one step back instead."""
-        was_editing = self.is_modifying
-        self.set_modify_mode(False)
-        self.query_one(DataTable).focus()
-        if not was_editing:
+        def discard() -> None:
+            self.set_modify_mode(False)
+            self.query_one(DataTable).focus()
+
+        if not self.is_modifying:
+            discard()
             self._step_back()
+            return
+
+        if not self.is_dirty:
+            discard()
+            return
+
+        def confirmed(result: bool | None) -> None:
+            if result:
+                discard()
+
+        self.push_screen(
+            ConfirmScreen("DISCARD UNSAVED CHANGES?", "Your edits to this task will be lost."),
+            confirmed,
+        )
 
     def _step_back(self) -> None:
         """Undo the last narrowing of the list, one step per call.
