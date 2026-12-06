@@ -71,6 +71,12 @@ class TaskProApp(FilterActionsMixin, App):
     #fuzzy_header { text-align: center; text-style: bold; color: $accent; }
     #fuzzy_help { text-align: center; color: $text-muted; margin-bottom: 1; }
     #fuzzy_list, #dep_list { height: 1fr; margin-top: 1; border: solid $accent; }
+    /* The search keeps focus in its field, so show the pick as if the list had focus */
+    #fuzzy_list > ListItem.-highlight {
+        color: $block-cursor-foreground;
+        background: $block-cursor-background;
+        text-style: $block-cursor-text-style;
+    }
 
     Screen { layout: vertical; }
     #workspace { height: 75%; layout: horizontal; }
@@ -273,6 +279,15 @@ class TaskProApp(FilterActionsMixin, App):
     # ------------------------------------------------------------------ #
     # Key handling
     # ------------------------------------------------------------------ #
+
+    def check_action(self, action: str, parameters: tuple[object, ...]) -> bool | None:
+        # In a picker Ctrl+P moves the highlight up (paired with Ctrl+N); Textual's
+        # command palette, bound to Ctrl+P at app level, would open over it.
+        if action == "command_palette" and isinstance(
+            self.screen, (FuzzySearchScreen, ReportPickerScreen, DependencyListScreen)
+        ):
+            return False
+        return super().check_action(action, parameters)
 
     def on_key(self, event) -> None:
         focused_id = getattr(getattr(self, "focused", None), "id", None)

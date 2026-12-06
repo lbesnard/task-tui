@@ -14,6 +14,7 @@ A modern, high-performance Terminal User Interface (TUI) for [Taskwarrior](https
 - **Fuzzy Search & Dependency Picking**:
   - Press `/` to search all pending tasks.
   - While editing dependencies, press `/` to search and pick tasks to add to the dependency list.
+  - In the search, the report picker (`R`) and the dependency explorer (`v`) the first row is highlighted: `↑`/`↓` (or `Ctrl+N`/`Ctrl+P`) move it right from the search field and `Enter` picks it; after `Tab` into the list, `j`/`k` move as well.
 - **Dependency Explorer**: Press `v` to open a dedicated modal showing all tasks the current item depends on, with the ability to "jump" directly to them.
 - **Switchable Reports**: Press `R` to switch between your Taskwarrior reports (`next`, `minimal`, `overdue`, or any custom report from your `.taskrc`) without leaving the app. See [Reports](#-reports).
 - **Notes (Annotations)**: Taskwarrior annotations appear in a *Notes* field in the side panel, one per line. In edit mode just Tab to it, type, and save with the rest of the task. Taskwarrior can't edit a note in place, so changing a line removes the old note and adds a new one (with a new date); untouched lines keep theirs. Outside edit mode, `a` adds a note and `A` removes one.

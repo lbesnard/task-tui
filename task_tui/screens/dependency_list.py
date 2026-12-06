@@ -4,6 +4,7 @@ from textual.screen import ModalScreen
 from textual.widgets import Label, ListItem, ListView, Static
 
 from ..utils import format_task_label
+from .list_keys import move_highlight
 
 
 class DependencyListScreen(ModalScreen):
@@ -32,6 +33,7 @@ class DependencyListScreen(ModalScreen):
                 found = True
         if not found:
             list_view.append(ListItem(Static("No active dependencies found.")))
+        list_view.index = 0
         list_view.focus()
 
     def on_list_view_selected(self, event: ListView.Selected) -> None:
@@ -43,4 +45,7 @@ class DependencyListScreen(ModalScreen):
     def on_key(self, event) -> None:
         if event.key == "escape":
             self.dismiss(None)
+            event.stop()
+            return
+        if move_highlight(self, self.query_one("#dep_list"), event.key):
             event.stop()
