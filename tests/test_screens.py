@@ -1,6 +1,8 @@
 """Tests for screen components."""
+import asyncio
+
 import pytest
-from unittest.mock import Mock
+from unittest.mock import AsyncMock, Mock
 from task_tui.screens import QuickMenuScreen, FuzzySearchScreen, DependencyListScreen, ErrorModalScreen
 
 
@@ -144,14 +146,14 @@ class TestFuzzySearchScreen:
         ]
         screen = FuzzySearchScreen(tasks)
         lv = Mock()
-        lv.clear = Mock()
-        lv.append = Mock()
+        lv.clear = AsyncMock()
+        lv.extend = AsyncMock()
         screen.query_one = Mock(return_value=lv)
 
-        screen.update_list("write")
+        asyncio.run(screen.update_list("write"))
 
-        lv.clear.assert_called_once()
-        assert lv.append.call_count == 1  # only "Write tests" matches
+        lv.clear.assert_awaited_once()
+        assert len(lv.extend.await_args.args[0]) == 1  # only "Write tests" matches
 
     def test_has_key_handler(self):
         screen = FuzzySearchScreen([])
