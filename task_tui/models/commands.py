@@ -186,11 +186,20 @@ def save_task(
     ``rc_overrides`` are ``rc.name=value`` settings placed before the command.
     Never raises on failure: a non-zero returncode and the error text in
     stderr are returned instead, including for timeouts.
+
+    On modify, ``depends`` replaces the task's dependencies: ``depends:a,b``
+    alone only adds, so ``depends:`` (remove all) goes first. Taskwarrior
+    applies both in order and stores only the result. Unlike ``-uuid``, this
+    never fails for a dependency the task (or, for the whole series, one of
+    its occurrences) does not have.
     """
     cmd = ["task", *rc_overrides, uuid or "add"]
     if uuid:
         cmd.append("modify")
-    cmd.extend(f"{name}:{value}" for name, value in fields.items())
+    for name, value in fields.items():
+        if uuid and name == "depends" and value:
+            cmd.append("depends:")
+        cmd.append(f"{name}:{value}")
 
     try:
         return subprocess.run(

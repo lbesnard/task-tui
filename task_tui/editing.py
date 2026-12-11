@@ -80,7 +80,7 @@ def build_task_fields(
         "project": project,
         "due": normalize_due(due),
         "tags": tags,
-        "depends": ",".join(d.strip() for d in depends.split(",") if d.strip()),
+        "depends": ",".join(split_dependencies(depends)),
         "priority": "" if priority == "X" else priority,
         "wait": normalize_due(wait),
         "until": normalize_due(until),
