@@ -59,6 +59,29 @@ def add_dependency(current: str, uuid: str) -> str:
     return ", ".join(values)
 
 
+def dependency_candidates(
+    tasks: list[dict], field: str, own_uuid: str | None = None
+) -> list[dict]:
+    """Tasks the dependency picker may offer.
+
+    Leaves out the task being edited (Taskwarrior refuses a dependency on
+    itself) and every task the field already lists, whether by full UUID,
+    short UUID (8+ characters) or ID.
+    """
+    listed = split_dependencies(field)
+    prefixes = [v for v in listed if len(v) >= 8]
+
+    def taken(task: dict) -> bool:
+        uuid = str(task.get("uuid", ""))
+        if own_uuid and uuid == own_uuid:
+            return True
+        if task.get("id") and str(task["id"]) in listed:  # 0 = not pending
+            return True
+        return any(uuid.startswith(p) for p in prefixes)
+
+    return [t for t in tasks if not taken(t)]
+
+
 def build_task_fields(
     *,
     description: str,

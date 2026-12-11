@@ -827,6 +827,7 @@ class TestDependsInputBehavior:
 
     def test_action_fuzzy_find_dep_strips_slash_residue(self):
         app = TaskProApp()
+        app.raw_tasks = [{"id": 5, "uuid": "5555aaaa-other"}]
         dep_input = Mock()
         dep_input.value = "/"
         app.query_one = Mock(return_value=dep_input)
@@ -841,6 +842,7 @@ class TestDependsInputBehavior:
 
     def test_action_fuzzy_find_dep_avoids_duplicates(self):
         app = TaskProApp()
+        app.raw_tasks = [{"id": 5, "uuid": "5555aaaa-other"}]
         dep_input = Mock()
         dep_input.value = "69e1-uuid"
         app.query_one = Mock(return_value=dep_input)

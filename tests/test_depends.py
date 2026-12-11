@@ -4,7 +4,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from task_tui.editing import build_task_fields
+from task_tui.editing import build_task_fields, dependency_candidates
 from task_tui.models import commands
 
 U1 = "11111111-1111-4111-8111-111111111111"
@@ -108,3 +108,56 @@ class TestSaveAction:
     def test_new_task_only_adds(self, mock_subprocess_app, app):
         app.active_uuid = "NEW"
         assert self._save(mock_subprocess_app, app, f"{U1}, {U2}") == [f"depends:{U1},{U2}"]
+
+
+TASKS = [
+    {"id": 1, "uuid": U1, "description": "edited"},
+    {"id": 2, "uuid": U2, "description": "listed"},
+    {"id": 3, "uuid": U3, "description": "free"},
+    {"id": 0, "uuid": "44444444-4444-4444-8444-444444444444", "description": "done"},
+]
+
+
+def _uuids(tasks):
+    return [t["uuid"] for t in tasks]
+
+
+@pytest.mark.unit
+class TestDependencyCandidates:
+    def test_leaves_out_the_task_itself(self):
+        assert U1 not in _uuids(dependency_candidates(TASKS, "", U1))
+
+    def test_leaves_out_listed_full_uuid(self):
+        assert _uuids(dependency_candidates(TASKS, U2, U1)) == [U3, TASKS[3]["uuid"]]
+
+    def test_leaves_out_listed_short_uuid_and_id(self):
+        assert _uuids(dependency_candidates(TASKS, "22222222, 3", U1)) == [TASKS[3]["uuid"]]
+
+    def test_id_zero_is_never_matched(self):
+        assert TASKS[3]["uuid"] in _uuids(dependency_candidates(TASKS, "0", None))
+
+    def test_new_task_keeps_everything_not_listed(self):
+        assert _uuids(dependency_candidates(TASKS, " / ", "NEW")) == _uuids(TASKS)
+
+
+class TestPicker:
+    @pytest.fixture
+    def app(self, sample_app):
+        sample_app.raw_tasks = [dict(t) for t in TASKS]
+        sample_app.active_uuid = U1
+        sample_app.dep_input = Mock(value=U2)
+        sample_app.query_one = Mock(return_value=sample_app.dep_input)
+        sample_app.push_screen = Mock()
+        sample_app.notify = Mock()
+        return sample_app
+
+    def test_picker_offers_only_free_tasks(self, app):
+        app.action_fuzzy_find_dep()
+        screen = app.push_screen.call_args.args[0]
+        assert _uuids(screen.all_tasks) == [U3, TASKS[3]["uuid"]]
+
+    def test_nothing_left_shows_a_hint_instead(self, app):
+        app.raw_tasks = [dict(t) for t in TASKS[:2]]
+        app.action_fuzzy_find_dep()
+        app.push_screen.assert_not_called()
+        app.notify.assert_called_once()

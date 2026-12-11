@@ -23,6 +23,7 @@ from .config import DEFAULT_CONFIG, load_app_config
 from .editing import (
     CUSTOM_RECUR,
     add_dependency,
+    dependency_candidates,
     build_task_fields,
     annotation_lines,
     diff_annotations,
@@ -677,7 +678,16 @@ class TaskProApp(FilterActionsMixin, App):
                 dep_input = self.query_one("#inp_dep")
                 dep_input.value = add_dependency(dep_input.value, selected_uuid)
 
-        self.push_screen(FuzzySearchScreen(self.state.raw_tasks), on_select)
+        # Not the task itself, not the ones it already depends on.
+        candidates = dependency_candidates(
+            self.state.raw_tasks,
+            self.query_one("#inp_dep").value,
+            self.state.active_uuid,
+        )
+        if not candidates:
+            self.notify("No other tasks to depend on in this list.")
+            return
+        self.push_screen(FuzzySearchScreen(candidates), on_select)
 
     # ------------------------------------------------------------------ #
     # Date / priority quick menus
